@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\ForgotPasswordRequest;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Requests\Api\ResetPasswordRequest;
+use App\Http\Requests\Api\UpdatePasswordRequest;
+use App\Http\Requests\Api\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,6 +55,24 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         return new UserResource($request->user());
+    }
+
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        $request->user()->update($request->validated());
+
+        return new UserResource($request->user()->fresh());
+    }
+
+    public function updatePassword(UpdatePasswordRequest $request)
+    {
+        $request->user()->forceFill([
+            'password' => $request->validated('password'),
+        ])->save();
+
+        return response()->json([
+            'message' => 'Votre mot de passe a été mis à jour.',
+        ]);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request)
