@@ -52,6 +52,36 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    public function desktopLogin(LoginRequest $request)
+    {
+        $credentials = $request->only('email', 'password');
+
+        if (! Auth::once($credentials)) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.failed'),
+            ]);
+        }
+
+        $user = Auth::user();
+
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => __('Ce compte est désactivé.'),
+            ]);
+        }
+
+        return (new UserResource($user))->additional([
+            'token' => $user->createToken('wpf-desktop')->plainTextToken,
+        ]);
+    }
+
+    public function desktopLogout(Request $request)
+    {
+        $request->user()->currentAccessToken()?->delete();
+
+        return response()->noContent();
+    }
+
     public function me(Request $request)
     {
         return new UserResource($request->user());
